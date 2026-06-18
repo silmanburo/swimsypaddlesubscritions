@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swimsy — Paddle Library</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root{
+    --bg:#0A0A0A;
+    --card:#161616;
+    --border:rgba(255,255,255,0.08);
+    --lime:#D7FF3E;
+    --white:#F5F5F5;
+    --muted:rgba(245,245,245,0.5);
+    --f-head:"Archivo Black","Helvetica Neue",Arial,sans-serif;
+    --f-body:"Inter","Helvetica Neue",Arial,sans-serif;
+    --f-mono:"JetBrains Mono","Courier New",monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--white);
+    font-family:var(--f-body);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .topbar{
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:24px 24px 0;
+  }
+  .logo{
+    font-family:var(--f-head);
+    font-size:1.1rem;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+  }
+  .logo span{ color:var(--lime); }
+  .topbar-label{
+    font-family:var(--f-mono);
+    font-size:0.62rem;
+    letter-spacing:0.25em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+
+  .hero{
+    max-width:780px;
+    margin:0 auto;
+    padding:28px 24px 0;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    border:1px solid rgba(215,255,62,0.35);
+    border-radius:999px;
+    padding:7px 16px;
+    font-family:var(--f-mono);
+    font-size:0.65rem;
+    letter-spacing:0.22em;
+    color:var(--lime);
+    text-transform:uppercase;
+  }
+  .badge::before{
+    content:"";
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--lime);
+  }
+  .hero h1{
+    font-family:var(--f-head);
+    font-weight:400;
+    text-transform:uppercase;
+    font-size:clamp(2.5rem, 9.5vw, 4.4rem);
+    line-height:1.05;
+    letter-spacing:-0.01em;
+    margin:18px 0 16px;
+  }
+  .hero h1 .lime{ color:var(--lime); }
+  .hero p{
+    color:var(--muted);
+    font-size:1rem;
+    line-height:1.65;
+    max-width:480px;
+    margin:0;
+  }
+
+  .ticker{
+    overflow:hidden;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    margin:32px 0;
+  }
+  .ticker-track{
+    display:inline-flex;
+    white-space:nowrap;
+    padding:13px 0;
+    animation:scroll 26s linear infinite;
+  }
+  .ticker-track.reverse{ animation-direction:reverse; }
+  .ticker-track span{
+    font-family:var(--f-mono);
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--lime);
+    padding:0 22px;
+    display:inline-flex;
+    align-items:center;
+    gap:22px;
+  }
+  @keyframes scroll{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-50%); }
+  }
+
+  .grid{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px 64px;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:16px;
+  }
+  @media (min-width:640px){ .grid{ grid-template-columns:repeat(3,1fr); gap:18px; } }
+  @media (min-width:980px){ .grid{ grid-template-columns:repeat(4,1fr); gap:20px; } }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity 0.5s ease, transform 0.5s ease;
+  }
+  .card.in-view{ opacity:1; transform:translateY(0); }
+
+  .lap{
+    font-family:var(--f-mono);
+    font-size:1.3rem;
+    font-weight:700;
+    color:var(--lime);
+  }
+
+  .video-frame{
+    position:relative;
+    aspect-ratio:9/16;
+    width:100%;
+    border-radius:8px;
+    overflow:hidden;
+    background:#000;
+  }
+  .video-frame iframe{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    border:0;
+  }
+
+  .card h3{
+    font-family:var(--f-body);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    font-size:0.9rem;
+    margin:0;
+    line-height:1.3;
+  }
+  .card p{
+    margin:0;
+    font-size:0.8rem;
+    line-height:1.45;
+    color:var(--muted);
+  }
+
+  .footer-note{
+    max-width:480px;
+    margin:0 auto;
+    padding:0 24px 64px;
+    text-align:center;
+    font-size:0.85rem;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{ animation:none; }
+    .card{ transition:none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">SWIMSY<span>.CO</span></div>
+  <div class="topbar-label">Paddle Library</div>
+</header>
+
+<section class="hero">
+  <span class="badge">Member access · 20 drills</span>
+  <h1>Train smarter.<br>Swim <span class="lime">faster.</span></h1>
+  <p>Twenty short videos built around your Swimsy paddle — drills to sharpen your feel for the water, one detail at a time.</p>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>20 Drills ✦</span>
+    <span>Freestyle ✦</span>
+    <span>Swimsy Standard Paddles ✦</span>
+    <span>Feel For The Water ✦</span>
+    <span>20 Drills ✦</span>
+    <span>Freestyle ✦</span>
+    <span>Swimsy Standard Paddles ✦</span>
+    <span>Feel For The Water ✦</span>
+  </div>
+</div>
+
+<main class="grid">
+
+  <article class="card">
+    <span class="lap">01</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/Dzm72oiGXHM" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Infinity Drill</h3>
+    <p>Develop continuous water pressure.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">02</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/fcPrxxk7Npc" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Hand Circles Drill</h3>
+    <p>Improve hand awareness and control.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">03</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/9eMf-RDehYA" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Final Phase Drill</h3>
+    <p>Strengthen the stroke finish.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">04</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/3kyolXSA7LM" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Final Phase Drill 2</h3>
+    <p>Maintain pressure through extension.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">05</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/I7O9DW0uqjg" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Full Catch One Arm</h3>
+    <p>Connect all stroke phases.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">06</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/_NokclL8Bwg" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Catch & Pause</h3>
+    <p>Learn a stronger catch position.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">07</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/NIfzcMubHu0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Slow Motion</h3>
+    <p>Eliminate pressure loss underwater.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">08</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/kqYHHG7pDuM" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Full Catch Two Arms</h3>
+    <p>Build symmetrical water pressure.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">09</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/4auUNGRFrwk" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Fist & Paddle</h3>
+    <p>Compare pressure between arms.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">10</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/DJocRYHYDG4" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>One Paddle Catch</h3>
+    <p>Identify your weaker side.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">11</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/jbbsTDNM1KM" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>6 Kicks 1 Stroke</h3>
+    <p>Improve balance and timing.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">12</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/dU-tJyTqcf0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>3 Slow 3 Quickly</h3>
+    <p>Maintain feel at any speed.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">13</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/8SvJpS_S4Hk" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>2 Strokes + Hold</h3>
+    <p>Find a strong catch position.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">14</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/Bn2Kl84IqUo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Head Up Drill</h3>
+    <p>Maintain catch under resistance.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">15</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/SD4IstuDY5g" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Speed Up Drill</h3>
+    <p>Control pressure and acceleration.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">16</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/ospYL4xXyAk" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Open Fingers</h3>
+    <p>Explore natural finger spacing.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">17</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/CQfZ-pg4wUI" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Closed Fingers</h3>
+    <p>Feel pressure with closed fingers.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">18</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/7ij_mH1Hge4" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Paddle & Fingers Mix</h3>
+    <p>Compare finger positions.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">19</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/I_NpD5Kpx9s" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>Runaway Paddle</h3>
+    <p>Maintain a high elbow catch.</p>
+  </article>
+
+  <article class="card">
+    <span class="lap">20</span>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/IPt7xLo5cmc" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <h3>1+1</h3>
+    <p>Transfer paddle feel to freestyle.</p>
+  </article>
+
+</main>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track reverse">
+    <span>Free Worldwide Shipping ✦</span>
+    <span>Swimsy.co ✦</span>
+    <span>Train Smarter, Swim Faster ✦</span>
+    <span>Paddle Library ✦</span>
+    <span>Free Worldwide Shipping ✦</span>
+    <span>Swimsy.co ✦</span>
+    <span>Train Smarter, Swim Faster ✦</span>
+    <span>Paddle Library ✦</span>
+  </div>
+</div>
+
+<p class="footer-note">New drills added here as new Swimsy paddle versions launch.</p>
+
+<script>
+  const cards = document.querySelectorAll('.card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => observer.observe(c));
+</script>
+
+</body>
+</html>
